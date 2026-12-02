@@ -6,9 +6,10 @@ import { ExtractJwt, Strategy } from "passport-jwt";
 
 import { UserEntity } from "../../user/user.dto";
 import { UserService } from "../../user/user.service";
+import { AUTH_STRATEGY } from "../auth.constants";
 
 @Injectable()
-export class JwtRefreshStrategy extends PassportStrategy(Strategy, "jwt-refresh") {
+export class JwtRefreshStrategy extends PassportStrategy(Strategy, AUTH_STRATEGY.JWT_REFRESH) {
   constructor(
     protected configService: ConfigService,
     private userService: UserService

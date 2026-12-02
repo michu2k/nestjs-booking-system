@@ -6,10 +6,11 @@ import { Profile, Strategy } from "passport-google-oauth20";
 import { UserRole } from "../../prisma/generated/client";
 import { UserEntity } from "../../user/user.dto";
 import { UserService } from "../../user/user.service";
+import { AUTH_STRATEGY } from "../auth.constants";
 import { AuthService } from "../auth.service";
 
 @Injectable()
-export class GoogleStrategy extends PassportStrategy(Strategy, "google") {
+export class GoogleStrategy extends PassportStrategy(Strategy, AUTH_STRATEGY.GOOGLE) {
   constructor(
     private authService: AuthService,
     private userService: UserService,
