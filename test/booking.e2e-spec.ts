@@ -26,6 +26,7 @@ describe("BookingController (e2e)", () => {
   const SECOND_FUTURE_DATE = new Date(Date.now() + 2 * HOUR_MS);
   const THIRD_FUTURE_DATE = new Date(Date.now() + 3 * HOUR_MS);
   const PAST_DATE = new Date(Date.now() - HOUR_MS);
+  const SECOND_PAST_DATE = new Date(Date.now() - 2 * HOUR_MS);
 
   const cookies = new Map<number, string>();
 
@@ -42,11 +43,15 @@ describe("BookingController (e2e)", () => {
   const findOneRequest = (user: User) =>
     request(server()).get(`${BOOKING_URL}/${bookingId}`).set("Cookie", getAuthCookie(user));
 
-  const cancelRequest = (user: User) =>
-    request(server()).post(`${BOOKING_URL}/${bookingId}/cancel`).set("Cookie", getAuthCookie(user));
+  // Seeds a booking directly
+  const seedBooking = (status: BookingStatus, from: Date, to: Date) =>
+    prismaService.booking.create({ data: { status, from, to, userId: owner.id, serviceId } });
 
-  const updateRequest = (user: User) =>
-    request(server()).patch(`${BOOKING_URL}/${bookingId}`).set("Cookie", getAuthCookie(user));
+  const cancelRequest = (user: User, id = bookingId) =>
+    request(server()).post(`${BOOKING_URL}/${id}/cancel`).set("Cookie", getAuthCookie(user));
+
+  const updateRequest = (user: User, id = bookingId) =>
+    request(server()).patch(`${BOOKING_URL}/${id}`).set("Cookie", getAuthCookie(user));
 
   const deleteRequest = (user: User) =>
     request(server()).delete(`${BOOKING_URL}/${bookingId}`).set("Cookie", getAuthCookie(user));
@@ -186,6 +191,15 @@ describe("BookingController (e2e)", () => {
     it("rejects cancelling an already cancelled booking", async () => {
       await cancelRequest(owner).expect(400);
     });
+
+    it("rejects cancelling a booking that has already started", async () => {
+      const { id } = await seedBooking(BookingStatus.CONFIRMED, PAST_DATE, FUTURE_DATE);
+
+      await cancelRequest(owner, id).expect(400);
+      const { status } = await getBooking(id);
+
+      expect(status).toBe(BookingStatus.CONFIRMED);
+    });
   });
 
   describe(`${BOOKING_URL}/:id (PATCH)`, () => {
@@ -221,7 +235,7 @@ describe("BookingController (e2e)", () => {
       expect(status).toBe(BookingStatus.PENDING);
     });
 
-    it("lets a manager confirm and reschedule the booking", async () => {
+    it("confirms and reschedules a pending booking", async () => {
       const updateBookingData: UpdateBookingDto = {
         status: BookingStatus.CONFIRMED,
         from: SECOND_FUTURE_DATE,
@@ -233,6 +247,57 @@ describe("BookingController (e2e)", () => {
       expect(booking.status).toBe(BookingStatus.CONFIRMED);
       expect(booking.from.toISOString()).toBe(SECOND_FUTURE_DATE.toISOString());
       expect(booking.to.toISOString()).toBe(THIRD_FUTURE_DATE.toISOString());
+    });
+
+    it("rejects confirming a booking that has already started", async () => {
+      const { id } = await seedBooking(BookingStatus.PENDING, PAST_DATE, FUTURE_DATE);
+
+      const updateBookingData: UpdateBookingDto = { status: BookingStatus.CONFIRMED };
+      await updateRequest(manager, id).send(updateBookingData).expect(400);
+      const { status } = await getBooking(id);
+
+      expect(status).toBe(BookingStatus.PENDING);
+    });
+
+    it("rejects completing a booking before it ends", async () => {
+      const { id } = await seedBooking(BookingStatus.CONFIRMED, PAST_DATE, FUTURE_DATE);
+
+      const updateBookingData: UpdateBookingDto = { status: BookingStatus.COMPLETED };
+      await updateRequest(manager, id).send(updateBookingData).expect(400);
+      const { status } = await getBooking(id);
+
+      expect(status).toBe(BookingStatus.CONFIRMED);
+    });
+
+    it("completes a booking after it ends", async () => {
+      const { id } = await seedBooking(BookingStatus.CONFIRMED, SECOND_PAST_DATE, PAST_DATE);
+
+      const updateBookingData: UpdateBookingDto = { status: BookingStatus.COMPLETED };
+      await updateRequest(manager, id).send(updateBookingData).expect(200);
+      const { status } = await getBooking(id);
+
+      expect(status).toBe(BookingStatus.COMPLETED);
+    });
+
+    it("marks a started booking as no-show", async () => {
+      const { id } = await seedBooking(BookingStatus.CONFIRMED, PAST_DATE, FUTURE_DATE);
+
+      const updateBookingData: UpdateBookingDto = { status: BookingStatus.NO_SHOW };
+      await updateRequest(manager, id).send(updateBookingData).expect(200);
+      const { status } = await getBooking(id);
+
+      expect(status).toBe(BookingStatus.NO_SHOW);
+    });
+
+    it("rejects rescheduling a finished booking", async () => {
+      const { id } = await seedBooking(BookingStatus.COMPLETED, SECOND_PAST_DATE, PAST_DATE);
+
+      const updateBookingData: UpdateBookingDto = { from: FUTURE_DATE, to: SECOND_FUTURE_DATE };
+      await updateRequest(manager, id).send(updateBookingData).expect(400);
+      const booking = await getBooking(id);
+
+      expect(booking.from.toISOString()).toBe(SECOND_PAST_DATE.toISOString());
+      expect(booking.to.toISOString()).toBe(PAST_DATE.toISOString());
     });
   });
 
