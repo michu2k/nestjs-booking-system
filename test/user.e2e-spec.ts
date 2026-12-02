@@ -6,6 +6,7 @@ import request from "supertest";
 
 import { AppModule } from "../src/app.module";
 import { JwtAuthGuard } from "../src/auth/guards/jwt.guard";
+import { UserRole } from "../src/prisma/generated/client";
 import { PrismaService } from "../src/prisma/prisma.service";
 import { mockAdmin } from "../src/user/user.mocks";
 
@@ -39,8 +40,10 @@ describe("UserController (e2e)", () => {
     app.enableVersioning({ type: VersioningType.URI, defaultVersion: "1" });
     app.use(cookieParser());
 
-    // Get the id of the last user
-    userId = (await prismaService.user.findFirst({ orderBy: { id: "desc" } })).id;
+    const user = await prismaService.user.create({
+      data: { name: "User e2e", role: UserRole.ADMIN, email: `user-e2e-${Date.now()}@example.com` }
+    });
+    userId = user.id;
 
     await app.init();
   });
@@ -54,6 +57,7 @@ describe("UserController (e2e)", () => {
   });
 
   afterAll(async () => {
+    await prismaService.user.deleteMany({ where: { id: userId } });
     await app.close();
   });
 });
