@@ -2,6 +2,7 @@ import { Test } from "@nestjs/testing";
 
 import { DeleteEntityResponse } from "../dtos/response.dto";
 import { BookingStatus } from "../prisma/generated/client";
+import { DEFAULT_PAGE_LIMIT, FindAllEntitiesDto } from "../prisma/prisma.dto";
 import { mockUser } from "../user/user.mocks";
 import { BookingController } from "./booking.controller";
 import { mockBooking, mockCreateBooking, mockUpdateBooking } from "./booking.mocks";
@@ -39,9 +40,9 @@ describe("BookingController", () => {
 
   describe("findAll", () => {
     it("should get a list of user's bookings", async () => {
-      const result = await controller.findAll(mockUser);
+      const result = await controller.findAll(mockUser, new FindAllEntitiesDto());
 
-      expect(bookingService.findAllBookings).toHaveBeenCalledWith(undefined, undefined, { userId: mockUser.id });
+      expect(bookingService.findAllBookings).toHaveBeenCalledWith(DEFAULT_PAGE_LIMIT, 0, { userId: mockUser.id });
       expect(result).toEqual([mockBooking, mockBooking]);
     });
   });

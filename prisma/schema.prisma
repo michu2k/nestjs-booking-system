@@ -32,7 +32,7 @@ model User {
   role         UserRole
   refreshToken String?
   accounts     Account[]
-  Booking      Booking[]
+  booking      Booking[]
 }
 
 model Booking {
@@ -40,7 +40,7 @@ model Booking {
   from      DateTime
   to        DateTime
   createdAt DateTime      @default(now())
-  updatedAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
   status    BookingStatus
   userId    Int
   serviceId Int
@@ -54,33 +54,37 @@ model Service {
   description     String
   price           Int
   createdAt       DateTime          @default(now())
-  updatedAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
   status          ServiceStatus     @default(ACTIVE)
   locationId      Int?
-  Booking         Booking[]
+  booking         Booking[]
   location        Location?         @relation(fields: [locationId], references: [id])
-  ServiceSchedule ServiceSchedule[]
+  serviceSchedule ServiceSchedule[]
 }
 
 model ServiceSchedule {
-  id        Int     @id @default(autoincrement())
+  id        Int      @id @default(autoincrement())
   day       Int
   startTime String?
   endTime   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
   serviceId Int
-  service   Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  service   Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
 
   @@unique([serviceId, day])
 }
 
 model Location {
-  id      Int       @id @default(autoincrement())
-  city    String
-  address String
-  country String
-  lat     Float?
-  lng     Float?
-  Service Service[]
+  id        Int       @id @default(autoincrement())
+  city      String
+  address   String
+  country   String
+  lat       Float?
+  lng       Float?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  service   Service[]
 }
 
 enum UserRole {

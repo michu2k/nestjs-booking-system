@@ -1,5 +1,6 @@
 import { Test } from "@nestjs/testing";
 
+import { DEFAULT_PAGE_LIMIT, FindAllEntitiesDto } from "../prisma/prisma.dto";
 import { ServiceController } from "./service.controller";
 import { mockCreateService, mockService, mockUpdateService } from "./service.mocks";
 import { ServiceService } from "./service.service";
@@ -33,9 +34,9 @@ describe("ServiceController", () => {
 
   describe("findAll", () => {
     it("should get all services", async () => {
-      const result = await controller.findAll();
+      const result = await controller.findAll(new FindAllEntitiesDto());
 
-      expect(serviceService.findAllServices).toHaveBeenCalled();
+      expect(serviceService.findAllServices).toHaveBeenCalledWith(DEFAULT_PAGE_LIMIT, 0);
       expect(result).toEqual([mockService, mockService]);
     });
   });

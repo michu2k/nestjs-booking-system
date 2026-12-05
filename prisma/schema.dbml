@@ -22,7 +22,7 @@ Table User {
   role UserRole [not null]
   refreshToken String
   accounts Account [not null]
-  Booking Booking [not null]
+  booking Booking [not null]
 }
 
 Table Booking {
@@ -30,7 +30,7 @@ Table Booking {
   from DateTime [not null]
   to DateTime [not null]
   createdAt DateTime [default: `now()`, not null]
-  updatedAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
   status BookingStatus [not null]
   userId Int [not null]
   serviceId Int [not null]
@@ -44,12 +44,12 @@ Table Service {
   description String [not null]
   price Int [not null]
   createdAt DateTime [default: `now()`, not null]
-  updatedAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
   status ServiceStatus [not null, default: 'ACTIVE']
   locationId Int
-  Booking Booking [not null]
+  booking Booking [not null]
   location Location
-  ServiceSchedule ServiceSchedule [not null]
+  serviceSchedule ServiceSchedule [not null]
 }
 
 Table ServiceSchedule {
@@ -72,7 +72,7 @@ Table Location {
   country String [not null]
   lat Float
   lng Float
-  Service Service [not null]
+  service Service [not null]
 }
 
 Enum UserRole {

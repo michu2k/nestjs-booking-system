@@ -36,7 +36,7 @@ export class ServiceController {
    * Get a list of services
    */
   @Get()
-  async findAll(@Query() { limit, offset }: FindAllEntitiesDto = {}) {
+  async findAll(@Query() { limit, offset }: FindAllEntitiesDto) {
     const services = await this.serviceService.findAllServices(limit, offset);
     return services.map((service) => new ServiceEntity(service));
   }
