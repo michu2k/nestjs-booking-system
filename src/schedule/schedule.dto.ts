@@ -1,5 +1,5 @@
 import { PartialType, PickType } from "@nestjs/swagger";
-import { IsInt, IsString, Max, Min } from "class-validator";
+import { IsDateString, IsInt, IsString, Max, Min } from "class-validator";
 
 import { ServiceSchedule } from "../prisma/generated/client";
 
@@ -20,6 +20,12 @@ export class ScheduleEntity implements ServiceSchedule {
 
   @IsInt()
   serviceId: number;
+
+  @IsDateString({ strict: true, strictSeparator: true })
+  createdAt: Date;
+
+  @IsDateString({ strict: true, strictSeparator: true })
+  updatedAt: Date;
 
   constructor(partial: Partial<ScheduleEntity>) {
     Object.assign(this, partial);

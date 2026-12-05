@@ -6,7 +6,9 @@ export const mockLocation: LocationEntity = {
   city: "Silver Spring",
   country: "Norway",
   lat: -77.4925,
-  lng: -72.1182
+  lng: -72.1182,
+  createdAt: new Date(),
+  updatedAt: new Date()
 };
 
 export const mockCreateLocation: CreateLocationDto = {
