@@ -1,5 +1,5 @@
 import { PartialType, PickType } from "@nestjs/swagger";
-import { IsInt, IsNumber, IsString } from "class-validator";
+import { IsDateString, IsInt, IsNumber, IsString } from "class-validator";
 
 import { Location } from "../prisma/generated/client";
 
@@ -21,6 +21,12 @@ export class LocationEntity implements Location {
 
   @IsNumber()
   lng: number;
+
+  @IsDateString({ strict: true, strictSeparator: true })
+  createdAt: Date;
+
+  @IsDateString({ strict: true, strictSeparator: true })
+  updatedAt: Date;
 
   constructor(partial: Partial<LocationEntity>) {
     Object.assign(this, partial);

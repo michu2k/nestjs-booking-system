@@ -10,7 +10,8 @@ export class LocationService {
   async findAllLocations(limit?: number, offset?: number) {
     return this.prisma.location.findMany({
       take: limit,
-      skip: offset
+      skip: offset,
+      orderBy: { id: "asc" }
     });
   }
 

@@ -38,7 +38,7 @@ export class BookingController {
    * Get a list of current user's bookings
    */
   @Get()
-  async findAll(@User() user: UserEntity, @Query() { limit, offset }: FindAllEntitiesDto = {}) {
+  async findAll(@User() user: UserEntity, @Query() { limit, offset }: FindAllEntitiesDto) {
     const bookings = await this.bookingService.findAllBookings(limit, offset, { userId: user.id });
     return bookings.map((bookings) => new BookingEntity(bookings));
   }

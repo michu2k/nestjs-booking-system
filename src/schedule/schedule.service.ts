@@ -21,7 +21,8 @@ export class ScheduleService {
 
   async findSchedule(where: Prisma.ServiceScheduleWhereInput) {
     return this.prisma.serviceSchedule.findMany({
-      where
+      where,
+      orderBy: { day: "asc" }
     });
   }
 

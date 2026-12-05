@@ -14,7 +14,8 @@ export class ServiceService {
   async findAllServices(limit?: number, offset?: number) {
     return this.prisma.service.findMany({
       take: limit,
-      skip: offset
+      skip: offset,
+      orderBy: { id: "asc" }
     });
   }
 
