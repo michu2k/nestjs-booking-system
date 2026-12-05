@@ -36,7 +36,7 @@ export class LocationController {
    * Get a list of locations
    */
   @Get()
-  async findAll(@Query() { limit, offset }: FindAllEntitiesDto = {}) {
+  async findAll(@Query() { limit, offset }: FindAllEntitiesDto) {
     const locations = await this.locationService.findAllLocations(limit, offset);
     return locations.map((location) => new LocationEntity(location));
   }

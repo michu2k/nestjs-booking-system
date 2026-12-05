@@ -51,7 +51,12 @@ describe("BookingService", () => {
       prisma.booking.findMany.mockResolvedValue([mockBooking, mockBooking]);
       const result = await service.findAllBookings();
 
-      expect(prisma.booking.findMany).toHaveBeenCalledWith({ take: undefined, skip: undefined, where: undefined });
+      expect(prisma.booking.findMany).toHaveBeenCalledWith({
+        take: undefined,
+        skip: undefined,
+        where: undefined,
+        orderBy: { id: "asc" }
+      });
       expect(result).toEqual([mockBooking, mockBooking]);
     });
 

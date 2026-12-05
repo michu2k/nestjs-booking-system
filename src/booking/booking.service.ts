@@ -14,7 +14,8 @@ export class BookingService {
     return this.prisma.booking.findMany({
       take: limit,
       skip: offset,
-      where
+      where,
+      orderBy: { id: "asc" }
     });
   }
 

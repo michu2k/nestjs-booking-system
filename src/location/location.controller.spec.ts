@@ -1,5 +1,6 @@
 import { Test } from "@nestjs/testing";
 
+import { DEFAULT_PAGE_LIMIT, FindAllEntitiesDto } from "../prisma/prisma.dto";
 import { LocationController } from "./location.controller";
 import { mockCreateLocation, mockLocation, mockUpdateLocation } from "./location.mocks";
 import { LocationService } from "./location.service";
@@ -33,9 +34,9 @@ describe("LocationController", () => {
 
   describe("findAll", () => {
     it("should get all locations", async () => {
-      const result = await controller.findAll();
+      const result = await controller.findAll(new FindAllEntitiesDto());
 
-      expect(locationService.findAllLocations).toHaveBeenCalled();
+      expect(locationService.findAllLocations).toHaveBeenCalledWith(DEFAULT_PAGE_LIMIT, 0);
       expect(result).toEqual([mockLocation, mockLocation]);
     });
   });
