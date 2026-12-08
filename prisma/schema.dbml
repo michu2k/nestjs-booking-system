@@ -57,6 +57,8 @@ Table ServiceSchedule {
   day Int [not null]
   startTime String
   endTime String
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
   serviceId Int [not null]
   service Service [not null]
 
@@ -72,6 +74,8 @@ Table Location {
   country String [not null]
   lat Float
   lng Float
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
   service Service [not null]
 }
 
