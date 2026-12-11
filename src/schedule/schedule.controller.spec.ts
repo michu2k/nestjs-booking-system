@@ -14,6 +14,8 @@ describe("ScheduleController", () => {
   };
 
   beforeEach(async () => {
+    jest.clearAllMocks();
+
     const moduleRef = await Test.createTestingModule({
       providers: [
         {
@@ -32,7 +34,7 @@ describe("ScheduleController", () => {
     it("should get schedule for a service with the specified id", async () => {
       const result = await controller.findAll(mockSchedule.serviceId);
 
-      expect(scheduleService.findSchedule).toHaveBeenCalled();
+      expect(scheduleService.findSchedule).toHaveBeenCalledWith({ serviceId: mockSchedule.serviceId });
       expect(result).toEqual([mockSchedule, mockSchedule]);
     });
   });
@@ -41,6 +43,7 @@ describe("ScheduleController", () => {
     it("should update a schedule", async () => {
       const result = await controller.update(mockSchedule.id, mockUpdateSchedule);
 
+      expect(scheduleService.updateSchedule).toHaveBeenCalledWith(mockSchedule.id, mockUpdateSchedule);
       expect(result).toEqual({ ...mockSchedule, ...mockUpdateSchedule });
     });
   });
