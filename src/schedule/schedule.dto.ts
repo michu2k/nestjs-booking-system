@@ -48,4 +48,4 @@ export class CreateScheduleDto extends PickType(ScheduleEntity, [
   "serviceId"
 ] as const) {}
 
-export class UpdateScheduleDto extends PartialType(ScheduleEntity) {}
+export class UpdateScheduleDto extends PartialType(PickType(ScheduleEntity, ["startTime", "endTime"] as const)) {}
