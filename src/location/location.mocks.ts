@@ -7,6 +7,7 @@ export const mockLocation: LocationEntity = {
   country: "Norway",
   lat: -77.4925,
   lng: -72.1182,
+  timezone: "Europe/Warsaw",
   createdAt: new Date(),
   updatedAt: new Date()
 };
@@ -16,7 +17,8 @@ export const mockCreateLocation: CreateLocationDto = {
   city: "Silver Spring",
   country: "Poland",
   lat: -77.4925,
-  lng: -72.1182
+  lng: -72.1182,
+  timezone: "Europe/Warsaw"
 };
 
 export const mockUpdateLocation: UpdateLocationDto = {

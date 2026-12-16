@@ -1,5 +1,5 @@
-import { PartialType, PickType } from "@nestjs/swagger";
-import { IsDateString, IsInt, IsNumber, IsString } from "class-validator";
+import { ApiProperty, PartialType, PickType } from "@nestjs/swagger";
+import { IsDateString, IsInt, IsNumber, IsString, IsTimeZone } from "class-validator";
 
 import { Location } from "../prisma/generated/client";
 
@@ -22,6 +22,10 @@ export class LocationEntity implements Location {
   @IsNumber()
   lng: number;
 
+  @ApiProperty({ example: "Europe/Warsaw" })
+  @IsTimeZone()
+  timezone: string;
+
   @IsDateString({ strict: true, strictSeparator: true })
   createdAt: Date;
 
@@ -38,7 +42,8 @@ export class CreateLocationDto extends PickType(LocationEntity, [
   "city",
   "country",
   "lat",
-  "lng"
+  "lng",
+  "timezone"
 ] as const) {}
 
 export class UpdateLocationDto extends PartialType(CreateLocationDto) {}
