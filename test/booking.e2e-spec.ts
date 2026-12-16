@@ -1,24 +1,23 @@
 import { INestApplication, ValidationPipe, VersioningType } from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
-import { JwtService } from "@nestjs/jwt";
 import { Test } from "@nestjs/testing";
 import cookieParser from "cookie-parser";
 import request from "supertest";
 
 import { AppModule } from "../src/app.module";
 import { CreateBookingDto, UpdateBookingDto } from "../src/booking/booking.dto";
-import { BookingStatus, User, UserRole } from "../src/prisma/generated/client";
+import { BookingStatus, UserRole } from "../src/prisma/generated/client";
 import { PrismaService } from "../src/prisma/prisma.service";
+import { createUser, E2eUser } from "./utils/create-user";
 
 describe("BookingController (e2e)", () => {
   let app: INestApplication;
   let prismaService: PrismaService;
   let bookingId: number;
   let serviceId: number;
-  let owner: User;
-  let otherUser: User;
-  let manager: User;
-  let admin: User;
+  let owner: E2eUser;
+  let otherUser: E2eUser;
+  let manager: E2eUser;
+  let admin: E2eUser;
 
   const BOOKING_URL = "/api/v1/booking";
   const HOUR_MS = 60 * 60 * 1000;
@@ -28,33 +27,29 @@ describe("BookingController (e2e)", () => {
   const PAST_DATE = new Date(Date.now() - HOUR_MS);
   const SECOND_PAST_DATE = new Date(Date.now() - 2 * HOUR_MS);
 
-  const cookies = new Map<number, string>();
-
   const server = () => app.getHttpServer();
-
-  const getAuthCookie = (user: User) => cookies.get(user.id);
 
   const getBooking = (id?: number) => prismaService.booking.findUnique({ where: { id: id ?? bookingId } });
 
-  const createRequest = (user: User) => request(server()).post(BOOKING_URL).set("Cookie", getAuthCookie(user));
+  const createRequest = (user: E2eUser) => request(server()).post(BOOKING_URL).set("Cookie", user.cookie);
 
-  const findAllRequest = (user: User) => request(server()).get(BOOKING_URL).set("Cookie", getAuthCookie(user));
+  const findAllRequest = (user: E2eUser) => request(server()).get(BOOKING_URL).set("Cookie", user.cookie);
 
-  const findOneRequest = (user: User) =>
-    request(server()).get(`${BOOKING_URL}/${bookingId}`).set("Cookie", getAuthCookie(user));
+  const findOneRequest = (user: E2eUser) =>
+    request(server()).get(`${BOOKING_URL}/${bookingId}`).set("Cookie", user.cookie);
 
   // Seeds a booking directly
   const seedBooking = (status: BookingStatus, from: Date, to: Date) =>
     prismaService.booking.create({ data: { status, from, to, userId: owner.id, serviceId } });
 
-  const cancelRequest = (user: User, id = bookingId) =>
-    request(server()).post(`${BOOKING_URL}/${id}/cancel`).set("Cookie", getAuthCookie(user));
+  const cancelRequest = (user: E2eUser, id = bookingId) =>
+    request(server()).post(`${BOOKING_URL}/${id}/cancel`).set("Cookie", user.cookie);
 
-  const updateRequest = (user: User, id = bookingId) =>
-    request(server()).patch(`${BOOKING_URL}/${id}`).set("Cookie", getAuthCookie(user));
+  const updateRequest = (user: E2eUser, id = bookingId) =>
+    request(server()).patch(`${BOOKING_URL}/${id}`).set("Cookie", user.cookie);
 
-  const deleteRequest = (user: User) =>
-    request(server()).delete(`${BOOKING_URL}/${bookingId}`).set("Cookie", getAuthCookie(user));
+  const deleteRequest = (user: E2eUser) =>
+    request(server()).delete(`${BOOKING_URL}/${bookingId}`).set("Cookie", user.cookie);
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -71,24 +66,10 @@ describe("BookingController (e2e)", () => {
 
     await app.init();
 
-    const configService = app.get(ConfigService);
-    const jwtService = new JwtService({ secret: configService.get("JWT_SECRET") });
-    const runId = Date.now();
-
-    const createUser = async (name: string, role: UserRole) => {
-      const user = await prismaService.user.create({
-        data: { name, role, email: `booking-e2e-${name}-${runId}@example.com` }
-      });
-      const token = await jwtService.signAsync({ sub: user.id, email: user.email });
-
-      cookies.set(user.id, `${configService.get("ACCESS_TOKEN")}=${token}`);
-      return user;
-    };
-
-    owner = await createUser("owner", UserRole.USER);
-    otherUser = await createUser("other", UserRole.USER);
-    manager = await createUser("manager", UserRole.MANAGER);
-    admin = await createUser("admin", UserRole.ADMIN);
+    owner = await createUser(app, UserRole.USER);
+    otherUser = await createUser(app, UserRole.USER);
+    manager = await createUser(app, UserRole.MANAGER);
+    admin = await createUser(app, UserRole.ADMIN);
 
     const service = await prismaService.service.create({
       data: { name: "Booking e2e service", description: "Booking e2e service", price: 100 }
@@ -302,11 +283,11 @@ describe("BookingController (e2e)", () => {
   });
 
   describe(`${BOOKING_URL}/:id (DELETE)`, () => {
-    it("forbids the owner from deleting the booking", async () => {
+    it("rejects the owner from deleting the booking", async () => {
       await deleteRequest(owner).expect(403);
     });
 
-    it("forbids a manager from deleting the booking", async () => {
+    it("rejects a manager from deleting the booking", async () => {
       await deleteRequest(manager).expect(403);
     });
 
@@ -321,7 +302,7 @@ describe("BookingController (e2e)", () => {
 
   afterAll(async () => {
     // Deleting the users and the service also removes any remaining bookings
-    await prismaService.user.deleteMany({ where: { id: { in: [...cookies.keys()] } } });
+    await prismaService.user.deleteMany({ where: { id: { in: [owner.id, otherUser.id, manager.id, admin.id] } } });
     await prismaService.service.deleteMany({ where: { id: serviceId } });
 
     await app.close();
