@@ -49,10 +49,12 @@ describe("LocationController (e2e)", () => {
       city: "Silver Spring",
       country: "Norway",
       lat: 0,
-      lng: 0
+      lng: 0,
+      timezone: "Europe/Warsaw"
     };
 
     const { body } = await request(app.getHttpServer()).post(LOCATION_URL).send(createLocationDto).expect(201);
+    expect(body.timezone).toBe(createLocationDto.timezone);
     // Save the locationId for the next tests
     locationId = body.id;
   });

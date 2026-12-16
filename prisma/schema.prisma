@@ -82,6 +82,7 @@ model Location {
   country   String
   lat       Float?
   lng       Float?
+  timezone  String
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   service   Service[]

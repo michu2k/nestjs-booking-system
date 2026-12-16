@@ -9,7 +9,8 @@ function createLocation(): Prisma.LocationCreateManyInput {
     address: faker.location.streetAddress(),
     country: faker.location.country(),
     lat: faker.location.latitude(),
-    lng: faker.location.longitude()
+    lng: faker.location.longitude(),
+    timezone: "Europe/Warsaw"
   };
 }
 
