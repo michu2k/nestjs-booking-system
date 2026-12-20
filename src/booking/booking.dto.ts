@@ -44,4 +44,6 @@ export class CreateBookingDto extends PickType(BookingEntity, ["from", "to"] as 
   serviceId: number;
 }
 
-export class UpdateBookingDto extends PartialType(PickType(BookingEntity, ["from", "to", "status"] as const)) {}
+export class UpdateBookingDto extends PartialType(PickType(BookingEntity, ["from", "to", "status"] as const), {
+  skipNullProperties: false
+}) {}
