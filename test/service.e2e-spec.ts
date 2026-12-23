@@ -1,46 +1,25 @@
-import { ExecutionContext, INestApplication, ValidationPipe, VersioningType } from "@nestjs/common";
-import { Test } from "@nestjs/testing";
-import cookieParser from "cookie-parser";
-import { Request } from "express";
+import { INestApplication } from "@nestjs/common";
 import request from "supertest";
 
-import { AppModule } from "../src/app.module";
-import { JwtAuthGuard } from "../src/auth/guards/jwt.guard";
-import { ServiceStatus } from "../src/prisma/generated/client";
+import { ServiceStatus, UserRole } from "../src/prisma/generated/client";
 import { PrismaService } from "../src/prisma/prisma.service";
 import { CreateServiceDto, UpdateServiceDto } from "../src/service/service.dto";
-import { mockAdmin } from "../src/user/user.mocks";
+import { createApp } from "./utils/create-app";
+import { createUser, E2eUser } from "./utils/create-user";
 
 describe("ServiceController (e2e)", () => {
   let app: INestApplication;
   let prismaService: PrismaService;
   let serviceId: number;
+  let admin: E2eUser;
 
   const SERVICE_URL = "/api/v1/service";
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({
-      imports: [AppModule]
-    })
-      .overrideGuard(JwtAuthGuard)
-      .useValue({
-        canActivate: (context: ExecutionContext) => {
-          const req = context.switchToHttp().getRequest<Request>();
-          req.user = mockAdmin;
-          return true;
-        }
-      })
-      .compile();
+    app = await createApp();
+    prismaService = app.get(PrismaService);
 
-    app = moduleRef.createNestApplication();
-    prismaService = moduleRef.get(PrismaService);
-
-    app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true }));
-    app.setGlobalPrefix("api");
-    app.enableVersioning({ type: VersioningType.URI, defaultVersion: "1" });
-    app.use(cookieParser());
-
-    await app.init();
+    admin = await createUser(app, UserRole.ADMIN);
   });
 
   it(`${SERVICE_URL} (GET)`, () => {
@@ -58,7 +37,11 @@ describe("ServiceController (e2e)", () => {
       locationId
     };
 
-    const { body } = await request(app.getHttpServer()).post(SERVICE_URL).send(createServiceDto).expect(201);
+    const { body } = await request(app.getHttpServer())
+      .post(SERVICE_URL)
+      .set("Cookie", admin.cookie)
+      .send(createServiceDto)
+      .expect(201);
     // Save the serviceId for the next tests
     serviceId = body.id;
   });
@@ -72,14 +55,19 @@ describe("ServiceController (e2e)", () => {
       description: "Updated service description"
     };
 
-    return request(app.getHttpServer()).patch(`${SERVICE_URL}/${serviceId}`).send(updateServiceDto).expect(200);
+    return request(app.getHttpServer())
+      .patch(`${SERVICE_URL}/${serviceId}`)
+      .set("Cookie", admin.cookie)
+      .send(updateServiceDto)
+      .expect(200);
   });
 
   it(`${SERVICE_URL}/:id (DELETE)`, () => {
-    return request(app.getHttpServer()).delete(`${SERVICE_URL}/${serviceId}`).expect(200);
+    return request(app.getHttpServer()).delete(`${SERVICE_URL}/${serviceId}`).set("Cookie", admin.cookie).expect(200);
   });
 
   afterAll(async () => {
+    await prismaService.user.deleteMany({ where: { id: admin.id } });
     await app.close();
   });
 });

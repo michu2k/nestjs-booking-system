@@ -1,12 +1,10 @@
-import { INestApplication, ValidationPipe, VersioningType } from "@nestjs/common";
-import { Test } from "@nestjs/testing";
-import cookieParser from "cookie-parser";
+import { INestApplication } from "@nestjs/common";
 import request from "supertest";
 
-import { AppModule } from "../src/app.module";
 import { CreateLocationDto, UpdateLocationDto } from "../src/location/location.dto";
 import { UserRole } from "../src/prisma/generated/client";
 import { PrismaService } from "../src/prisma/prisma.service";
+import { createApp } from "./utils/create-app";
 import { createUser, E2eUser } from "./utils/create-user";
 
 describe("LocationController (e2e)", () => {
@@ -46,19 +44,8 @@ describe("LocationController (e2e)", () => {
     request(server()).delete(`${LOCATION_URL}/${id}`).set("Cookie", currentUser.cookie);
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({
-      imports: [AppModule]
-    }).compile();
-
-    app = moduleRef.createNestApplication();
-    prismaService = moduleRef.get(PrismaService);
-
-    app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true }));
-    app.setGlobalPrefix("api");
-    app.enableVersioning({ type: VersioningType.URI, defaultVersion: "1" });
-    app.use(cookieParser());
-
-    await app.init();
+    app = await createApp();
+    prismaService = app.get(PrismaService);
 
     user = await createUser(app, UserRole.USER);
     manager = await createUser(app, UserRole.MANAGER);

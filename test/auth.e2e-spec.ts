@@ -1,40 +1,15 @@
-import { ExecutionContext, INestApplication, ValidationPipe, VersioningType } from "@nestjs/common";
-import { Test } from "@nestjs/testing";
-import cookieParser from "cookie-parser";
-import { Request } from "express";
+import { INestApplication } from "@nestjs/common";
 import request from "supertest";
 
-import { AppModule } from "../src/app.module";
-import { JwtAuthGuard } from "../src/auth/guards/jwt.guard";
-import { mockAdmin } from "../src/user/user.mocks";
+import { createApp } from "./utils/create-app";
 
 describe("AuthController (e2e)", () => {
   let app: INestApplication;
 
   const AUTH_URL = "/api/auth";
 
-  beforeEach(async () => {
-    const moduleRef = await Test.createTestingModule({
-      imports: [AppModule]
-    })
-      .overrideGuard(JwtAuthGuard)
-      .useValue({
-        canActivate: (context: ExecutionContext) => {
-          const req = context.switchToHttp().getRequest<Request>();
-          req.user = mockAdmin;
-          return true;
-        }
-      })
-      .compile();
-
-    app = moduleRef.createNestApplication();
-
-    app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true }));
-    app.setGlobalPrefix("api");
-    app.enableVersioning({ type: VersioningType.URI, defaultVersion: "1" });
-    app.use(cookieParser());
-
-    await app.init();
+  beforeAll(async () => {
+    app = await createApp();
   });
 
   it(`${AUTH_URL}/google (GET)`, () => {
