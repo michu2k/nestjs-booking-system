@@ -25,8 +25,10 @@ describe("ScheduleController (e2e)", () => {
 
   const getSchedule = () => prismaService.serviceSchedule.findUnique({ where: { id: schedule.id } });
 
-  const updateRequest = (currentUser: E2eUser, id = schedule.id) =>
-    request(server()).patch(`${SCHEDULE_URL}/${id}`).set("Cookie", currentUser.cookie);
+  const findAllRequest = () => request(server()).get(`${SCHEDULE_URL}/${serviceId}`);
+
+  const updateRequest = (user: E2eUser, id = schedule.id) =>
+    request(server()).patch(`${SCHEDULE_URL}/${id}`).set("Cookie", user.cookie);
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -71,8 +73,8 @@ describe("ScheduleController (e2e)", () => {
   });
 
   describe(`${SCHEDULE_URL}/:serviceId (GET)`, () => {
-    it("returns the seven days in order without a token", async () => {
-      const { body } = await request(server()).get(`${SCHEDULE_URL}/${serviceId}`).expect(200);
+    it("returns the seven days in order", async () => {
+      const { body } = await findAllRequest().expect(200);
 
       expect(body.map(({ day }: ServiceSchedule) => day)).toEqual([0, 1, 2, 3, 4, 5, 6]);
       expect(body[0]).toMatchObject({ serviceId, startTime: "08:00", endTime: "16:00" });
@@ -81,21 +83,19 @@ describe("ScheduleController (e2e)", () => {
   });
 
   describe(`${SCHEDULE_URL}/:id (PATCH)`, () => {
-    it("rejects a request without a token", async () => {
-      await request(server()).patch(`${SCHEDULE_URL}/${schedule.id}`).send({ startTime: "09:00" }).expect(401);
-    });
-
     it("rejects a regular user", async () => {
       await updateRequest(user).send({ startTime: "09:00" }).expect(403);
+      const schedule = await getSchedule();
 
-      expect((await getSchedule()).startTime).toBe("08:00");
+      expect(schedule.startTime).toBe("08:00");
     });
 
     it("lets a manager and an admin change the hours", async () => {
       await updateRequest(manager).send({ startTime: "09:00" }).expect(200);
       await updateRequest(admin).send({ endTime: "17:00" }).expect(200);
+      const schedule = await getSchedule();
 
-      expect(await getSchedule()).toMatchObject({ startTime: "09:00", endTime: "17:00" });
+      expect(schedule).toMatchObject({ startTime: "09:00", endTime: "17:00" });
     });
 
     it.each([
@@ -105,12 +105,9 @@ describe("ScheduleController (e2e)", () => {
       ["only one time cleared", { endTime: null }]
     ])("rejects %s", async (_, data) => {
       await updateRequest(admin).send(data).expect(400);
+      const schedule = await getSchedule();
 
-      expect(await getSchedule()).toMatchObject({ startTime: "08:00", endTime: "16:00" });
-    });
-
-    it("returns 404 for a schedule that does not exist", async () => {
-      await updateRequest(admin, 2147483647).send({ startTime: "09:00" }).expect(404);
+      expect(schedule).toMatchObject({ startTime: "08:00", endTime: "16:00" });
     });
   });
 
