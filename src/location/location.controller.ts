@@ -1,11 +1,9 @@
 import {
-  BadRequestException,
   Body,
   ClassSerializerInterceptor,
   Controller,
   Delete,
   Get,
-  NotFoundException,
   Param,
   ParseIntPipe,
   Patch,
@@ -22,7 +20,6 @@ import { DeleteEntityResponse } from "../dtos/response.dto";
 import { RolesGuard } from "../guards/roles.guard";
 import { UserRole } from "../prisma/generated/client";
 import { FindAllEntitiesDto } from "../prisma/prisma.dto";
-import { getErrorMessage } from "../utils/get-error-message";
 import { CreateLocationDto, LocationEntity, UpdateLocationDto } from "./location.dto";
 import { LocationService } from "./location.service";
 
@@ -46,13 +43,7 @@ export class LocationController {
    */
   @Get(":id")
   async findOne(@Param("id", ParseIntPipe) id: number) {
-    const location = await this.locationService.findOneLocation(id);
-
-    if (!location) {
-      throw new NotFoundException("Location not found.");
-    }
-
-    return new LocationEntity(location);
+    return new LocationEntity(await this.locationService.findOneLocation(id));
   }
 
   /**
@@ -62,12 +53,7 @@ export class LocationController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN, UserRole.MANAGER)
   async create(@Body() data: CreateLocationDto) {
-    try {
-      return new LocationEntity(await this.locationService.createLocation(data));
-    } catch (e) {
-      console.error(getErrorMessage(e));
-      throw new BadRequestException("Failed to create location.");
-    }
+    return new LocationEntity(await this.locationService.createLocation(data));
   }
 
   /**
@@ -77,12 +63,7 @@ export class LocationController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN, UserRole.MANAGER)
   async update(@Param("id", ParseIntPipe) id: number, @Body() data: UpdateLocationDto) {
-    try {
-      return new LocationEntity(await this.locationService.updateLocation(id, data));
-    } catch (e) {
-      console.error(getErrorMessage(e));
-      throw new BadRequestException("Failed to update location.");
-    }
+    return new LocationEntity(await this.locationService.updateLocation(id, data));
   }
 
   /**
@@ -92,11 +73,6 @@ export class LocationController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN, UserRole.MANAGER)
   async delete(@Param("id", ParseIntPipe) id: number) {
-    try {
-      return new DeleteEntityResponse(await this.locationService.deleteLocation(id));
-    } catch (e) {
-      console.error(getErrorMessage(e));
-      throw new BadRequestException("Failed to delete location.");
-    }
+    return new DeleteEntityResponse(await this.locationService.deleteLocation(id));
   }
 }
