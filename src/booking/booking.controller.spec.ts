@@ -5,6 +5,7 @@ import { BookingStatus } from "../prisma/generated/client";
 import { DEFAULT_PAGE_LIMIT, FindAllEntitiesDto } from "../prisma/prisma.dto";
 import { mockUser } from "../user/user.mocks";
 import { BookingController } from "./booking.controller";
+import { BookingEntity } from "./booking.dto";
 import { mockBooking, mockCreateBooking, mockUpdateBooking } from "./booking.mocks";
 import { BookingService } from "./booking.service";
 
@@ -44,6 +45,7 @@ describe("BookingController", () => {
 
       expect(bookingService.findAllBookings).toHaveBeenCalledWith(DEFAULT_PAGE_LIMIT, 0, { userId: mockUser.id });
       expect(result).toEqual([mockBooking, mockBooking]);
+      expect(result[0]).toBeInstanceOf(BookingEntity);
     });
   });
 
@@ -53,6 +55,7 @@ describe("BookingController", () => {
 
       expect(bookingService.findOneBooking).toHaveBeenCalledWith(mockBooking.id, { userId: mockUser.id });
       expect(result).toEqual(mockBooking);
+      expect(result).toBeInstanceOf(BookingEntity);
     });
   });
 
@@ -62,6 +65,7 @@ describe("BookingController", () => {
 
       expect(bookingService.createBooking).toHaveBeenCalledWith(mockCreateBooking, mockUser.id);
       expect(result).toEqual({ ...mockBooking, ...mockCreateBooking });
+      expect(result).toBeInstanceOf(BookingEntity);
     });
   });
 
@@ -71,6 +75,7 @@ describe("BookingController", () => {
 
       expect(bookingService.cancelBooking).toHaveBeenCalledWith(mockBooking.id, mockUser.id);
       expect(result).toEqual({ ...mockBooking, status: BookingStatus.CANCELLED });
+      expect(result).toBeInstanceOf(BookingEntity);
     });
   });
 
@@ -80,6 +85,7 @@ describe("BookingController", () => {
 
       expect(bookingService.updateBooking).toHaveBeenCalledWith(mockBooking.id, mockUpdateBooking);
       expect(result).toEqual({ ...mockBooking, ...mockUpdateBooking });
+      expect(result).toBeInstanceOf(BookingEntity);
     });
   });
 
@@ -88,8 +94,8 @@ describe("BookingController", () => {
       const result = await controller.delete(mockBooking.id);
 
       expect(bookingService.deleteBooking).toHaveBeenCalledWith(mockBooking.id);
-      expect(result).toBeInstanceOf(DeleteEntityResponse);
       expect(result).toEqual({ id: mockBooking.id });
+      expect(result).toBeInstanceOf(DeleteEntityResponse);
     });
   });
 });
