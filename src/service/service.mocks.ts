@@ -13,12 +13,16 @@ export const mockService: ServiceEntity = {
   locationId: 1
 };
 
-export const mockCreateService: CreateServiceDto & { ServiceSchedule: Array<ServiceSchedule> } = {
+export const mockCreateService: CreateServiceDto = {
   name: "Service name",
   description: "Service description",
   price: 19,
   status: ServiceStatus.ACTIVE,
-  locationId: 1,
+  locationId: 1
+};
+
+export const mockCreateServiceWithSchedule: CreateServiceDto & { ServiceSchedule: Array<ServiceSchedule> } = {
+  ...mockCreateService,
   ServiceSchedule: [mockSchedule, mockSchedule]
 };
 
