@@ -1,11 +1,9 @@
 import {
-  BadRequestException,
   Body,
   ClassSerializerInterceptor,
   Controller,
   Delete,
   Get,
-  NotFoundException,
   Param,
   ParseIntPipe,
   Patch,
@@ -22,7 +20,6 @@ import { DeleteEntityResponse } from "../dtos/response.dto";
 import { RolesGuard } from "../guards/roles.guard";
 import { UserRole } from "../prisma/generated/client";
 import { FindAllEntitiesDto } from "../prisma/prisma.dto";
-import { getErrorMessage } from "../utils/get-error-message";
 import { CreateServiceDto, ServiceEntity, UpdateServiceDto } from "./service.dto";
 import { ServiceService } from "./service.service";
 
@@ -46,13 +43,7 @@ export class ServiceController {
    */
   @Get(":id")
   async findOne(@Param("id", ParseIntPipe) id: number) {
-    const service = await this.serviceService.findOneService(id);
-
-    if (!service) {
-      throw new NotFoundException("Service not found.");
-    }
-
-    return new ServiceEntity(service);
+    return new ServiceEntity(await this.serviceService.findOneService(id));
   }
 
   /**
@@ -62,12 +53,7 @@ export class ServiceController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
   async create(@Body() data: CreateServiceDto) {
-    try {
-      return new ServiceEntity(await this.serviceService.createService(data));
-    } catch (e) {
-      console.error(getErrorMessage(e));
-      throw new BadRequestException("Failed to create service.");
-    }
+    return new ServiceEntity(await this.serviceService.createService(data));
   }
 
   /**
@@ -77,12 +63,7 @@ export class ServiceController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
   async update(@Param("id", ParseIntPipe) id: number, @Body() data: UpdateServiceDto) {
-    try {
-      return new ServiceEntity(await this.serviceService.updateService(id, data));
-    } catch (e) {
-      console.error(getErrorMessage(e));
-      throw new BadRequestException("Failed to update service.");
-    }
+    return new ServiceEntity(await this.serviceService.updateService(id, data));
   }
 
   /**
@@ -92,11 +73,6 @@ export class ServiceController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
   async delete(@Param("id", ParseIntPipe) id: number) {
-    try {
-      return new DeleteEntityResponse(await this.serviceService.deleteService(id));
-    } catch (e) {
-      console.error(getErrorMessage(e));
-      throw new BadRequestException("Failed to delete service.");
-    }
+    return new DeleteEntityResponse(await this.serviceService.deleteService(id));
   }
 }
