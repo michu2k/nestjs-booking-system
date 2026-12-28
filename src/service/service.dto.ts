@@ -1,5 +1,5 @@
-import { ApiProperty, PartialType, PickType } from "@nestjs/swagger";
-import { IsDateString, IsEnum, IsInt, IsString, Min } from "class-validator";
+import { ApiProperty, ApiPropertyOptional, PartialType, PickType } from "@nestjs/swagger";
+import { IsDateString, IsEnum, IsInt, IsOptional, IsString, Min } from "class-validator";
 
 import { Service, ServiceStatus } from "../prisma/generated/client";
 
@@ -27,8 +27,10 @@ export class ServiceEntity implements Service {
   @ApiProperty({ enum: ServiceStatus })
   status: ServiceStatus;
 
+  @ApiProperty({ type: Number, nullable: true })
   @IsInt()
-  locationId: number;
+  @IsOptional()
+  locationId: number | null;
 
   constructor(partial: Partial<ServiceEntity>) {
     Object.assign(this, partial);
@@ -39,9 +41,13 @@ export class CreateServiceDto extends PickType(ServiceEntity, [
   "name",
   "description",
   "price",
-  "status",
   "locationId"
-] as const) {}
+] as const) {
+  @ApiPropertyOptional({ enum: ServiceStatus, default: ServiceStatus.DRAFT })
+  @IsEnum(ServiceStatus)
+  @IsOptional()
+  status?: ServiceStatus;
+}
 
 export class UpdateServiceDto extends PartialType(
   PickType(ServiceEntity, ["name", "description", "price", "status", "locationId"] as const)

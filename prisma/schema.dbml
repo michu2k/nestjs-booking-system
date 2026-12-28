@@ -45,7 +45,7 @@ Table Service {
   price Int [not null]
   createdAt DateTime [default: `now()`, not null]
   updatedAt DateTime [not null]
-  status ServiceStatus [not null, default: 'ACTIVE']
+  status ServiceStatus [not null, default: 'DRAFT']
   locationId Int
   booking Booking [not null]
   location Location
