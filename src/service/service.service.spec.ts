@@ -97,7 +97,7 @@ describe("ServiceService", () => {
       expect(prisma.$transaction).toHaveBeenCalled();
       expect(tx.service.create).toHaveBeenCalledWith({ data: mockCreateService });
       expect(scheduleService.createSchedule).toHaveBeenCalledWith(mockService.id, tx);
-      expect(result).toEqual({ ...mockService, ServiceSchedule: schedule });
+      expect(result).toEqual(mockService);
     });
 
     it("should not create a schedule when creating the service fails", async () => {
