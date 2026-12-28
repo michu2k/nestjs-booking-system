@@ -43,4 +43,6 @@ export class CreateServiceDto extends PickType(ServiceEntity, [
   "locationId"
 ] as const) {}
 
-export class UpdateServiceDto extends PartialType(ServiceEntity) {}
+export class UpdateServiceDto extends PartialType(
+  PickType(ServiceEntity, ["name", "description", "price", "status", "locationId"] as const)
+) {}
