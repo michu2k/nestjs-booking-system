@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { Prisma } from "../prisma/generated/client";
+import { Prisma, ServiceStatus } from "../prisma/generated/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { ScheduleService } from "../schedule/schedule.service";
 import { ServiceError, ServiceErrorCode } from "../utils/service-error";
@@ -55,8 +55,9 @@ export class ServiceService {
   async deleteService(id: number) {
     await this.findOneService(id);
 
-    return this.prisma.service.delete({
+    return this.prisma.service.update({
       where: { id },
+      data: { status: ServiceStatus.ARCHIVED },
       select: { id: true }
     });
   }

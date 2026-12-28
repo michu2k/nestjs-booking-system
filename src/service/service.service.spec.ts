@@ -1,5 +1,6 @@
 import { Test } from "@nestjs/testing";
 
+import { ServiceStatus } from "../prisma/generated/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { mockSchedule } from "../schedule/schedule.mocks";
 import { ScheduleService } from "../schedule/schedule.service";
@@ -124,13 +125,18 @@ describe("ServiceService", () => {
   });
 
   describe("deleteService", () => {
-    it("should delete a service", async () => {
+    it("should archive a service instead of deleting it", async () => {
       prisma.service.findUnique.mockResolvedValue(mockService);
-      prisma.service.delete.mockResolvedValue({ id: mockService.id });
+      prisma.service.update.mockResolvedValue({ id: mockService.id });
 
       const result = await service.deleteService(mockService.id);
 
-      expect(prisma.service.delete).toHaveBeenCalledWith({ where: { id: mockService.id }, select: { id: true } });
+      expect(prisma.service.update).toHaveBeenCalledWith({
+        where: { id: mockService.id },
+        data: { status: ServiceStatus.ARCHIVED },
+        select: { id: true }
+      });
+      expect(prisma.service.delete).not.toHaveBeenCalled();
       expect(result).toEqual({ id: mockService.id });
     });
   });

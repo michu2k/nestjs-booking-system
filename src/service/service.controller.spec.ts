@@ -2,6 +2,7 @@ import { Test } from "@nestjs/testing";
 
 import { DeleteEntityResponse } from "../dtos/response.dto";
 import { DEFAULT_PAGE_LIMIT, FindAllEntitiesDto } from "../prisma/prisma.dto";
+import { HIDDEN_SERVICE_STATUSES } from "./service.constants";
 import { ServiceController } from "./service.controller";
 import { ServiceEntity } from "./service.dto";
 import { mockCreateService, mockService, mockUpdateService } from "./service.mocks";
@@ -36,8 +37,20 @@ describe("ServiceController", () => {
     serviceService = moduleRef.get(ServiceService);
   });
 
-  describe("findAll", () => {
+  describe("findAllPublic", () => {
     it("should get all services", async () => {
+      const result = await controller.findAllPublic(new FindAllEntitiesDto());
+
+      expect(serviceService.findAllServices).toHaveBeenCalledWith(DEFAULT_PAGE_LIMIT, 0, {
+        status: { notIn: HIDDEN_SERVICE_STATUSES }
+      });
+      expect(result).toEqual([mockService, mockService]);
+      expect(result[0]).toBeInstanceOf(ServiceEntity);
+    });
+  });
+
+  describe("findAll", () => {
+    it("should get services in any status", async () => {
       const result = await controller.findAll(new FindAllEntitiesDto());
 
       expect(serviceService.findAllServices).toHaveBeenCalledWith(DEFAULT_PAGE_LIMIT, 0);
@@ -46,8 +59,20 @@ describe("ServiceController", () => {
     });
   });
 
-  describe("findOne", () => {
+  describe("findOnePublic", () => {
     it("should get a service", async () => {
+      const result = await controller.findOnePublic(mockService.id);
+
+      expect(serviceService.findOneService).toHaveBeenCalledWith(mockService.id, {
+        status: { notIn: HIDDEN_SERVICE_STATUSES }
+      });
+      expect(result).toEqual(mockService);
+      expect(result).toBeInstanceOf(ServiceEntity);
+    });
+  });
+
+  describe("findOne", () => {
+    it("should get a service in any status", async () => {
       const result = await controller.findOne(mockService.id);
 
       expect(serviceService.findOneService).toHaveBeenCalledWith(mockService.id);
