@@ -244,6 +244,7 @@ describe("BookingService", () => {
 
   describe("deleteBooking", () => {
     it("should delete a booking", async () => {
+      prisma.booking.findUnique.mockResolvedValue(mockBooking);
       prisma.booking.delete.mockResolvedValue({ id: mockBooking.id });
 
       const result = await service.deleteBooking(mockBooking.id);

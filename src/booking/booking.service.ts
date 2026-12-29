@@ -85,6 +85,8 @@ export class BookingService {
   }
 
   async deleteBooking(id: number) {
+    await this.findOneBooking(id);
+
     return this.prisma.booking.delete({
       where: { id },
       select: {

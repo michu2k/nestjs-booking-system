@@ -60,7 +60,7 @@ describe("ScheduleController (e2e)", () => {
       locationId
     });
     serviceId = service.id;
-    schedule = service.ServiceSchedule[0];
+    schedule = await prismaService.serviceSchedule.findFirst({ where: { serviceId }, orderBy: { day: "asc" } });
   });
 
   beforeEach(async () => {

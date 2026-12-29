@@ -1,5 +1,4 @@
-import { ServiceSchedule, ServiceStatus } from "../prisma/generated/client";
-import { mockSchedule } from "../schedule/schedule.mocks";
+import { ServiceStatus } from "../prisma/generated/client";
 import { CreateServiceDto, ServiceEntity, UpdateServiceDto } from "./service.dto";
 
 export const mockService: ServiceEntity = {
@@ -13,13 +12,12 @@ export const mockService: ServiceEntity = {
   locationId: 1
 };
 
-export const mockCreateService: CreateServiceDto & { ServiceSchedule: Array<ServiceSchedule> } = {
+export const mockCreateService: CreateServiceDto = {
   name: "Service name",
   description: "Service description",
   price: 19,
   status: ServiceStatus.ACTIVE,
-  locationId: 1,
-  ServiceSchedule: [mockSchedule, mockSchedule]
+  locationId: 1
 };
 
 export const mockUpdateService: UpdateServiceDto = {
